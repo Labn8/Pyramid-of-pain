@@ -6,31 +6,37 @@
 
 
 
-This project documents practical malware investigation, network traffic analysis, endpoint behaviour analysis and detection engineering using malware sandbox reports and Windows event telemetry.
+This repository documents practical malware analysis and detection engineering investigations conducted in a controlled lab environment.
 
 
 
-The objective is to identify suspicious activities, investigate indicators of compromise (IOCs), develop behavioural detection rules and map findings to the MITRE ATT\&CK framework.
+The project focuses on analysing suspicious files, identifying malicious behaviour, extracting Indicators of Compromise (IOCs), mapping observed activity to the MITRE ATT\&CK framework, and developing detection and response strategies.
 
 
 
-\## Project Objectives
+The investigations demonstrate how malware analysis and threat intelligence can be translated into practical defensive detection capabilities.
 
 
 
-\- Analyse malware behaviour and execution patterns.
+\## Investigation Portfolio
 
-\- Identify suspicious network connections and communication patterns.
 
-\- Investigate process creation and parent-child relationships.
 
-\- Identify suspicious file and registry activities.
+| Sample | Investigation Focus | Key Skills |
 
-\- Develop and validate behavioural detection rules.
+|---|---|---|
 
-\- Map observed activities to MITRE ATT\&CK.
+| Sample 1 | Phishing and Pyramid of Pain | Hash analysis, IOC blocking, layered detection, TTP identification |
 
-\- Document investigation findings and defensive recommendations.
+| Sample 2 | Metasploit-related network activity | Network analysis, IOC identification, connection monitoring |
+
+| Sample 3 | Payload delivery | Malware behaviour analysis, network indicators, payload detection |
+
+| Sample 4 | Windows Defender evasion | Registry monitoring, defence evasion detection |
+
+| Sample 5 | Network beaconing | Traffic analysis, periodicity analysis, beaconing detection |
+
+| Sample 6 | Suspicious command execution and potential data staging | Process monitoring, command-line detection, behavioural analysis |
 
 
 
@@ -38,121 +44,105 @@ The objective is to identify suspicious activities, investigate indicators of co
 
 
 
-\- PicoSecure malware analysis environment
+\- \*\*PicoSecure\*\* – Malware analysis and detection engineering exercises
 
-\- Sysmon event logging
+\- \*\*MITRE ATT\&CK\*\* – Adversary behaviour classification
 
-\- Windows PowerShell
+\- \*\*Git and GitHub\*\* – Version control and project documentation
 
-\- Git and GitHub
 
-\- MITRE ATT\&CK Framework
+
+\## Core Technical Skills Demonstrated
+
+
+
+\- Static and behavioural malware analysis
+
+\- File hash verification and IOC extraction
 
 \- Network traffic analysis
 
-\- Sigma-style detection engineering
+\- DNS and HTTP investigation
 
-
-
-\## Investigations
-
-
-
-| Sample | Investigation Focus | Key Finding |
-
-|---|---|---|
-
-| sample2.exe | Network indicators | Suspicious external communication |
-
-| sample3.exe | Payload delivery | Download of backdoor.exe |
-
-| sample4.exe | Defence evasion | Attempt to disable Windows Defender monitoring |
-
-| sample5.exe | Network behaviour | Repeated 30-minute beaconing pattern |
-
-| sample6.exe | Process execution and potential exfiltration | Suspicious cmd.exe activity and exfiltr8.log |
-
-
-
-\## Detection Engineering
-
-
-
-Detection rules were developed using behavioural indicators rather than relying exclusively on static indicators such as IP addresses and file hashes.
-
-
-
-Examples include:
-
-
-
-\- Periodic outbound network connections.
-
-\- Suspicious process creation.
-
-\- Command-shell execution.
-
-\- Suspicious file activity.
-
-
-
-\## MITRE ATT\&CK Mapping
-
-
-
-Relevant techniques investigated include:
-
-
-
-\- T1059.003 – Windows Command Shell
-
-\- T1105 – Ingress Tool Transfer
-
-\- T1071.001 – Web Protocols
-
-\- T1562.001 – Impair Defenses: Disable or Modify Tools
-
-\- TA0011 – Command and Control
-
-\- TA0010 – Exfiltration
-
-
-
-Mappings are based on observed behaviours and are documented with appropriate confidence levels.
-
-
-
-\## Learning Outcomes
-
-
-
-\- Malware behavioural analysis
-
-\- Threat intelligence and IOC investigation
-
-\- Network security monitoring
-
-\- Endpoint detection and investigation
+\- Process and registry activity analysis
 
 \- Detection rule development
 
 \- MITRE ATT\&CK mapping
 
-\- Technical documentation
+\- Threat intelligence and IOC-based detection
+
+\- Incident investigation and response
+
+\- Pyramid of Pain application
 
 
 
-\## Disclaimer
+\## Investigation Methodology
 
 
 
-This repository is intended for educational and defensive cybersecurity research. Malware samples are not distributed. Findings are based on available analysis reports and should not be interpreted as proof of activity beyond the evidence documented.
+Each investigation follows a structured workflow:
 
 
 
-\## Author
+1\. Examine the malware sample and available supporting evidence.
+
+2\. Identify suspicious file, process, registry, and network activity.
+
+3\. Extract and document relevant Indicators of Compromise.
+
+4\. Analyse observed behaviour and identify applicable MITRE ATT\&CK techniques.
+
+5\. Develop detection logic and response recommendations.
+
+6\. Document findings, limitations, and lessons learned.
 
 
 
-Brian Laban – Malware Analysis \& Detection Engineering
+\## Detection Engineering Focus
+
+
+
+The project explores multiple detection approaches, including:
+
+
+
+\- Hash-based detection and blocking.
+
+\- Network indicator detection.
+
+\- Domain and IP-based monitoring.
+
+\- Suspicious process and command-line activity.
+
+\- Registry modification monitoring.
+
+\- Periodic network connection and beaconing analysis.
+
+\- Behaviour-based detection using adversary TTPs.
+
+
+
+\## Important Disclaimer
+
+
+
+All investigations are conducted for educational and defensive cybersecurity purposes.
+
+
+
+Findings and conclusions are based on the available investigation evidence. Suspicious activity is not automatically treated as proof of successful compromise, command and control, payload execution, or data exfiltration.
+
+
+
+\## Project Status
+
+
+
+Six malware investigation samples have been documented.
+
+
+
+The repository will continue to evolve as additional malware investigations, detection rules, and defensive analysis exercises are completed.
 

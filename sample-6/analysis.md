@@ -1,81 +1,118 @@
-# Sample 1: Phishing Email Investigation (Pyramid of Pain)
+# Sample 6: Malware Investigation Report
 
-**Scenario:** Phishing email with a suspicious attachment
-**Framework:** Pyramid of Pain
-**MITRE ATT&CK (candidate):** T1566, T1566.001, T1204.002
-**Environment:** Controlled analysis environment
+**Sample:** `sample6.exe`
+**Analysis date:** 5 September 2023
+**MITRE ATT&CK:** T1059.003, TA0010 (potential, not confirmed), TA0011 (investigate further)
+
+> **Handling note:** Network indicators are defanged (`[.]` in place of `.`, `hxxp` in place of `http`) so they cannot be clicked or resolved by accident. Refang them only when searching your own logs.
+
+## Sample information
+
+| Attribute | Details |
+|---|---|
+| File name | `sample6.exe` |
+| SHA256 | `853a41260626117512efaae7553514b5f96c43ca17440e3f9f2e83ab92463d1a` |
+| MD5 | `fc20dd3e92d637cac866c00f26eeb28b` |
+| File size | 341.02 KB |
+| Operating system | Windows 10 x64 |
+| Analysis date | 5 September 2023 |
 
 ## Executive summary
 
-This investigation focused on a phishing email containing a suspicious attachment. The attachment was analysed and its file hashes verified, giving a unique identifier for the suspected malicious file.
+The investigation identified suspicious executable downloads, unusual outbound network communication and multiple command-shell processes launched by `sample6.exe`.
 
-The SHA-1 hash documented in the analysis report was blocked as an initial containment measure. The exercise then used the Pyramid of Pain to show how a threat actor can adapt when defenders block individual indicators of compromise (IOCs), moving through six levels from hash-based blocking towards attacker tools and tactics, techniques and procedures (TTPs).
+It also identified a suspicious text file named `exfiltr8.log`, created by a child `cmd.exe` process. These behaviours indicate potential payload delivery, command execution and preparation for data exfiltration.
 
-## Objectives
+## Network analysis
 
-- Identify suspicious characteristics in the email
-- Examine the attached file
-- Verify the attachment's cryptographic hashes
-- Identify indicators associated with the malicious activity
-- Apply appropriate defensive controls
-
-The attachment was treated as potentially malicious and investigated in a controlled analysis environment.
-
-## Malware analysis and hash verification
-
-The attachment underwent malware analysis, during which its file hashes were verified. The SHA-1 hash recorded in the investigation documentation was then blocked.
-
-**Effect of the block:** controls enforcing it would no longer accept that exact file.
-
-**Limitation:** even a small modification to a file produces a different hash. The threat actor's continued adaptation showed why relying only on file hashes is not enough.
-
-## Applying the Pyramid of Pain
-
-| Level | Indicator | Defensive action | Attacker adaptation | Lesson |
-|---|---|---|---|---|
-| 1. Hash values | SHA-1 hash of the attachment | Block the documented SHA-1 hash | Modify the file to get a new hash | Useful for known samples, not enough on its own |
-| 2. IP addresses | Suspicious IPs tied to the activity | Identify and block malicious destination IPs | Change infrastructure or use other IPs | Correlate IPs with DNS, network and endpoint telemetry |
-| 3. Domain names | Domains tied to suspicious infrastructure | Block through DNS filtering and network controls | Register or use other domains | Support domain detections with threat intelligence and behavioural monitoring |
-| 4. Network and host artifacts | Observable traces on endpoints and networks | Build detections from endpoint and network telemetry | – | Artifacts still give detection opportunities when hashes, IPs or domains change |
-| 5. Tools | Tools used to carry out the activity | Identify suspicious tools and monitor their execution | Replace or modify tools | Detect how tools are used, not just which tools |
-| 6. TTPs | The actor's methods and patterns | Build behaviour-based detections aligned to MITRE ATT&CK | – | Harder to evade than changing a hash, IP or domain |
-
-**Level 4 examples:** suspicious file creation, registry modifications, unexpected processes, unusual outbound connections and suspicious command execution.
-
-## Detection engineering opportunities
-
-| Detection area | Recommended monitoring |
+| Indicator | Value |
 |---|---|
-| Email security | Suspicious senders, links and attachments |
-| File integrity | Known malicious file hashes |
-| Network security | Unusual outbound connections |
-| DNS security | Suspicious domain resolution |
-| Endpoint security | Unexpected processes and file creation |
-| Windows security | Suspicious registry modifications |
-| Behavioural detection | Unusual execution and communication patterns |
+| Domain | `contr0l2hax[.]info` |
+| External IP | `182[.]44[.]41[.]12` |
+| DNS resolution | `contr0l2hax[.]info` to `182[.]44[.]41[.]12` |
 
-## MITRE ATT&CK relevance
+| Port | Activity |
+|---|---|
+| 1499 | HTTP GET request |
+| 80 | Network connection |
+| 443 | HTTPS download request |
 
-The exact techniques depend on the behaviours observed in the original analysis. Candidate mappings:
+Observed HTTP requests:
 
-| Tactic | Technique | Condition |
+- `GET hxxp://contr0l2hax[.]info:1499/kwsx92la`
+- `GET hxxps://contr0l2hax[.]info/sample6.exe`
+
+## Process analysis
+
+The suspicious executable was launched from `C:\Users\admin\AppData\Local\Temp\sample6.exe`.
+
+| Process | PID | Relationship |
 |---|---|---|
-| Initial Access | T1566 Phishing | Phishing email received |
-| Initial Access | T1566.001 Spearphishing Attachment | Targeted, attachment-based phishing |
-| Execution | T1204.002 Malicious File | A user executed the attachment |
+| `explorer.exe` | n/a | Parent of `sample6.exe` |
+| `sample6.exe` | 8374 | Suspicious executable |
+| `cmd.exe` | 3992 | Child of `sample6.exe` |
+| `cmd.exe` | 1432 | Child of `sample6.exe` |
+| `cmd.exe` | 2312 | Child of `sample6.exe`, created `exfiltr8.log` |
 
-These are candidates only. The email and attachment context alone does not establish that the attachment was executed or that later techniques occurred.
+Three `cmd.exe` processes running as children of `sample6.exe` indicate suspicious command-shell execution that needs further investigation.
 
-## Key lessons
+## File activity
 
-1. Hash-based blocking is a useful first defensive measure.
-2. Attackers can change file hashes to evade simple signature-based detection.
-3. IP and domain blocking add defensive layers but can also be bypassed.
-4. Host and network artifacts offer more opportunities for behavioural detection.
-5. Understanding attacker tools helps defenders spot malicious activity.
-6. TTP-based detection is a stronger foundation for resilient detection.
-7. Defence should combine IOC blocking, threat intelligence, endpoint monitoring and behavioural analytics.
+A child process created this file:
+
+| Attribute | Value |
+|---|---|
+| Filename | `exfiltr8.log` |
+| Created by | `cmd.exe` (PID 2312) |
+| Location | `%temp%\exfiltr8.log` |
+| File type | Text |
+
+The filename suggests possible data staging or exfiltration. Actual data exfiltration was not established by the available evidence.
+
+## Host reconnaissance
+
+The sample:
+
+- read the Windows Machine GUID
+- checked LSA protection
+- read the computer name
+- checked supported system languages
+
+These activities may help malware profile the compromised host.
+
+## MITRE ATT&CK mapping
+
+| Tactic | Technique | Status |
+|---|---|---|
+| Execution | T1059.003 Windows Command Shell | Observed |
+| Exfiltration | TA0010 Exfiltration | Potential objective, not confirmed |
+| Command and Control | TA0011 Command and Control | Investigate further |
+
+## Indicators of compromise
+
+| Type | Value | Context |
+|---|---|---|
+| SHA256 | `853a41260626117512efaae7553514b5f96c43ca17440e3f9f2e83ab92463d1a` | `sample6.exe` |
+| MD5 | `fc20dd3e92d637cac866c00f26eeb28b` | `sample6.exe` |
+| Domain | `contr0l2hax[.]info` | Download and HTTP requests |
+| IP address | `182[.]44[.]41[.]12` | Resolved address for the domain |
+| File | `%temp%\exfiltr8.log` | Created by `cmd.exe` |
+
+## Recommended defensive actions
+
+1. Investigate and contain the suspicious executable.
+2. Review process creation logs for `cmd.exe` activity.
+3. Examine `exfiltr8.log` for sensitive information.
+4. Investigate outbound connections to the identified domain and IP.
+5. Review endpoint telemetry for additional suspicious child processes.
+6. Preserve relevant evidence for incident response.
+
+## What the evidence does not show
+
+- That any data was successfully exfiltrated
+- Whether `exfiltr8.log` contained sensitive information
+- Confirmed command-and-control activity
 
 ## Conclusion
 
-The initial SHA-1 hash block gave a starting point for containment, and the attacker's adaptation showed the limits of relying on individual indicators. The central lesson is to move beyond identifying malicious files and towards understanding and detecting the behaviours threat actors use.
+`sample6.exe` showed suspicious network activity, executable download behaviour and command-shell execution. The creation of `exfiltr8.log` raises concerns about possible data staging, and more evidence is needed to confirm whether information was exfiltrated. The investigation shows the importance of correlating network, process and file activity during malware analysis.

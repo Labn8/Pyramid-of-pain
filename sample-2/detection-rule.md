@@ -1,200 +1,107 @@
-\# Sample 2 – Suspicious Network Connection Detection
+# Sample 2: Suspicious Network Connection Detection
 
+**Scenario:** Possible Metasploit-related malware calling out over TCP 4444
+**Data source:** Sysmon Event ID 3 (Network Connection)
+**MITRE ATT&CK (candidate):** TA0011 Command and Control, T1071.001 Web Protocols
+**Related:** [Malware analysis report](analysis.md)
 
+> **Handling note:** Network indicators in the text are defanged. The detection rule in section 4 needs the real address to work, so it is the only place the IP appears in full.
 
-\## 1. Detection Objective
+## Detection objective
 
+Identify suspicious outbound connections associated with possible Metasploit-related malware activity.
 
+In the investigation, `sample2.exe` communicated with:
 
-Identify suspicious outbound connections associated with potential Metasploit-related malware activity.
-
-
-
-The investigation observed `sample2.exe` communicating with:
-
-
-
-\- Destination IP: `154.35.10.113`
-
-\- Destination port: TCP 4444
-
-\- HTTP request: `GET /uvLk8YI32`
-
-
+- destination IP `154[.]35[.]10[.]113`
+- destination port TCP 4444
+- HTTP request `GET /uvLk8YI32`
 
 The sample was also associated with suspicious host reconnaissance behaviour.
 
-
-
-\## 2. Observed Network Behaviour
-
-
+## Observed network behaviour
 
 | Field | Observed value |
-
 |---|---|
-
-| Source process | sample2.exe |
-
-| Destination IP | 154.35.10.113 |
-
+| Source process | `sample2.exe` |
+| Destination IP | `154[.]35[.]10[.]113` |
 | Destination port | TCP 4444 |
-
 | Protocol | HTTP |
-
 | HTTP method | GET |
+| URI path | `/uvLk8YI32` |
 
-| URI path | /uvLk8YI32 |
+A separate DNS observation showed `emudyn[.]bresonicz[.]info` resolving to `62[.]123[.]140[.]9`. Do not assume this address is the same endpoint as `154[.]35[.]10[.]113`.
 
+## Detection logic
 
-
-The separate DNS observation for `emudyn.bresonicz.info` resolved to `62.123.140.9`. Do not assume this DNS address is the same endpoint as `154.35.10.113`.
-
-
-
-\## 3. Detection Logic
-
-
-
-Generate an alert when an endpoint establishes an outbound connection to the identified destination over TCP port 4444.
-
-
+Alert when an endpoint makes an outbound connection to the identified destination over TCP port 4444.
 
 | Field | Detection condition |
-
 |---|---|
-
-| Event source | Sysmon Event Logs |
-
-| Event category | Network Connections |
-
-| Destination IP | `154.35.10.113` |
-
+| Event source | Sysmon event logs |
+| Event category | Network connections |
+| Destination IP | `154[.]35[.]10[.]113` |
 | Destination port | `4444` |
-
 | Protocol | TCP |
-
 | Severity | High |
+| ATT&CK context | Investigate possible command and control |
 
-| ATT\&CK context | Investigate possible Command and Control |
+For broader coverage, monitor unusual outbound connections to uncommon ports and correlate them with process execution and destination reputation.
 
-
-
-For broader detection, monitor unusual outbound connections to uncommon ports and correlate them with process execution and destination reputation.
-
-
-
-\## 4. Example Sigma-Style Detection
-
-
+## Example Sigma-style rule
 
 ```yaml
-
 title: Suspicious Outbound Connection to TCP 4444
-
 id: sample2-network-connection-001
-
 status: experimental
-
 description: Detects outbound network connections to a suspicious destination over TCP port 4444.
-
 logsource:
-
-&#x20;   product: windows
-
-&#x20;   category: network\_connection
-
+  product: windows
+  category: network_connection
 detection:
-
-&#x20;   selection:
-
-&#x20;       DestinationIp: '154.35.10.113'
-
-&#x20;       DestinationPort: 4444
-
-&#x20;   condition: selection
-
+  selection:
+    DestinationIp: '154.35.10.113'
+    DestinationPort: 4444
+  condition: selection
 falsepositives:
-
-&#x20;   - Authorized penetration testing
-
-&#x20;   - Approved remote administration tools
-
+  - Authorized penetration testing
+  - Approved remote administration tools
 level: high
-
 tags:
-
-&#x20;   - attack.command\_and\_control
-
+  - attack.command_and_control
 ```
 
+**Note:** This is an illustrative Sigma-style rule. Validate field names against your Sysmon and SIEM schema. Sysmon Event ID 3 records network connections, but HTTP methods and URI paths need proxy or web gateway telemetry.
 
+## MITRE ATT&CK context
 
-\*\*Note:\*\* This is an illustrative Sigma-style rule. Validate field names against your Sysmon and SIEM schema. Sysmon Event ID 3 records network connections, but HTTP methods and URI paths require proxy or web gateway telemetry.
-
-
-
-\## 5. MITRE ATT\&CK Context
-
-
-
-\- \*\*TA0011 – Command and Control:\*\* Investigative context for suspicious external communication.
-
-\- \*\*T1071.001 – Web Protocols:\*\* Candidate mapping because HTTP communication was observed.
-
-
+| Tactic / technique | Relevance |
+|---|---|
+| TA0011 Command and Control | Investigative context for suspicious external communication |
+| T1071.001 Web Protocols | Candidate mapping, because HTTP communication was observed |
 
 The port number and HTTP request alone do not prove a specific command-and-control technique.
 
-
-
-\## 6. Investigation and Response
-
-
+## Investigation and response
 
 When the alert triggers:
 
+1. Identify the source host and logged-in user.
+2. Identify the process that started the connection.
+3. Capture the process path, PID and parent process.
+4. Review related DNS and proxy activity.
+5. Search for the sample's SHA256 hash.
+6. Check for suspicious child processes and persistence mechanisms.
+7. Escalate confirmed malicious activity under the incident response process.
 
+## Detection limitations
 
-1\. Identify the source host and logged-in user.
+- TCP port 4444 can be used by legitimate tools and penetration testing.
+- A network connection does not prove successful remote access.
+- IP-based rules go out of date if the attacker's infrastructure changes.
+- HTTP request paths need suitable web or proxy telemetry.
+- Correlating endpoint and DNS data improves confidence.
 
-2\. Identify the process initiating the connection.
+## Conclusion
 
-3\. Capture the process path, PID and parent process.
-
-4\. Review related DNS and proxy activity.
-
-5\. Search for the sample's SHA256 hash.
-
-6\. Check for suspicious child processes and persistence mechanisms.
-
-7\. Escalate confirmed malicious activity under the incident response process.
-
-
-
-\## 7. Detection Limitations
-
-
-
-\- TCP port 4444 can be used by legitimate tools and penetration-testing activities.
-
-\- A network connection does not prove successful remote access.
-
-\- IP-based rules can become outdated if infrastructure changes.
-
-\- HTTP request paths require suitable web or proxy telemetry.
-
-\- Correlation with endpoint and DNS data improves detection confidence.
-
-
-
-\## 8. Conclusion
-
-
-
-The detection rule targets suspicious outbound communication to `154.35.10.113` over TCP port 4444.
-
-
-
-Combining network telemetry with process information and host investigation provides a stronger basis for identifying potential malicious activity while reducing false positives.
-
+The rule targets suspicious outbound communication to `154[.]35[.]10[.]113` over TCP port 4444. Combining network telemetry with process information and host investigation gives a stronger basis for spotting malicious activity and reduces false positives.
